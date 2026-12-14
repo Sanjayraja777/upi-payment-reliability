@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UPI payment reliability | Sanjay Raja</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#112e3e;font:15px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1150px,94%);margin:26px auto}header,.row,.controls,.split,.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin-bottom:20px}h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,37px);letter-spacing:-1.4px;line-height:1.2}h2{font-size:19px;letter-spacing:-.45px}
+.eyebrow{font:bold 12px/1.6 Arial;letter-spacing:1.7px;color:#097668;margin-bottom:5px}
+button,input,select{font:inherit;color:inherit;padding:8px 12px;border-radius:6px;border:1px solid #c9d6db;background:white;max-width:100%}button,select{cursor:pointer}
+button[aria-pressed=true]{background:#14364a;color:white;border-color:#14364a}button:hover{outline:2px solid #6db9b4}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#102e41;border-radius:13px;color:white;padding:21px 0}
+.metrics>div{padding:0 24px;border-right:1px solid #355263}.metrics>div:last-child{border:0}
+.metrics b{display:block;font-size:30px;letter-spacing:-1px}.metrics span{font-size:14px;color:#cae0e9}.metrics>div:last-child b{color:#84e3cc}
+article,section{background:white;border:1px solid #dce4e7;border-radius:12px;padding:23px;margin-top:18px}
+.split{align-items:stretch;gap:18px}.split>article{flex:1;min-width:0}.split>article+article{flex:1.25}
+p,footer,label{color:#4a6471;font-size:14px}label{font-weight:bold}select{padding:5px 7px;margin-left:5px}
+.compare{margin:20px 0 8px}.bar{height:13px;background:#ebf1f3;border-radius:4px;margin-top:6px;overflow:hidden}.bar i{height:100%;display:block;background:#007d70;border-radius:4px}.other i{background:#5374ae}
+#delta{padding:12px 15px;background:#e7f6f2;border-radius:7px;color:#105949;margin-top:22px;line-height:1.5}
+#leaders{margin-top:16px}.lead{display:grid;grid-template-columns:minmax(100px,1.45fr) 1fr 64px;align-items:center;gap:10px;font-size:14px;margin:13px 0}.lead .bar{margin:0}.lead b{text-align:right}
+.table{overflow-x:auto;margin-top:16px}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 12px;text-align:right;border-bottom:1px solid #e4eced;font-size:14px}td:nth-child(2),th:nth-child(2){text-align:left}th{color:#496071;background:#f3f6f7;font-size:13px}td:nth-child(6){color:#006b60;font-weight:bold}tr:hover{background:#eef8f6}.controls{gap:8px}input{width:185px}footer{margin:18px 0 34px}a{color:#00675b}
+@media(max-width:820px){.split{display:block}.metrics{grid-template-columns:1fr 1fr;gap:16px 0}.metrics>div{padding:0 14px}.metrics b{font-size:23px}.metrics span{font-size:12px}article,section{padding:16px}.lead{font-size:13px}.controls{flex-wrap:wrap}.top{gap:8px}}
+</style>
+<main>
+<header><div><div class="eyebrow">NPCI &nbsp; / &nbsp; AUGUST 2025 &nbsp; / &nbsp; TOP 50 MEMBERS</div><h1>UPI payment reliability</h1></div>
+<div id="roles" role="group" aria-label="Payment side"><button aria-pressed="true" id="Remitter">Remitter</button> <button aria-pressed="false" id="Beneficiary">Beneficiary</button></div></header>
+<div class="metrics" aria-live="polite"></div>
+<div class="split">
+<article><div class="top"><h2>Which members to review first?</h2><label>Top<select id="limit"><option>1</option><option selected>3</option><option>5</option><option>10</option><option>20</option></select></label></div>
+<p>Share of estimated technical declines covered by each list</p>
+<div id="coverage"></div><p id="delta" aria-live="polite"></p></article>
+<article><h2 id="rankTitle">Largest technical decline counts</h2><p>Estimated declines in millions, based on reported rates</p><div id="leaders"></div></article>
+</div>
+<section>
+<div class="row"><div><h2 id="members"></h2><p id="note"></p></div>
+<div class="controls"><input type="search" aria-label="Search members" id="search" placeholder="Search members">
+<label>Rank by<select id="sort"><option value="count_rank">Decline count</option><option value="rate_rank">Decline rate</option><option value="source_rank">Volume</option></select></label>
+<button id="export">Save CSV</button></div></div>
+<div class="table"><table><thead><tr><th>Rank</th><th>Member</th><th>Volume (M)</th><th>Approval</th><th>Business decline</th><th>Technical decline</th><th>Est. technical (M)</th><th>Share</th></tr></thead><tbody></tbody></table></div>
+</section>
+<footer><b>Method.</b> Volume × technical decline rate gives an estimated count. Reported inputs are rounded. Each side has its own denominator, and a payment may appear on both sides. Keep the totals separate. Rankings describe this month only.<br>
+<a href="https://www.npci.org.in/what-we-do/upi/upi-ecosystem-statistics">NPCI UPI Ecosystem Statistics</a> · August 2025 · Analysis by Merugu Sanjay Raja</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.querySelector(s), fmt=(x,n=2)=>x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+let side='Remitter', rows=[], shown=[];
+function el(parent,tag,txt,cls){
+ const node=document.createElement(tag);node.textContent=txt;node.className=cls||'';parent.append(node);return node;
+}
+function bar(parent,pct,alt=false){
+ const track=el(parent,'div','','bar'+(alt?' other':''));
+ el(track,'i','').style.width=pct+'%';
+}
+function render(){
+ const s=data.summary.find(x=>x.role===side);
+ rows=data.ranked.filter(x=>x.role===side);
+ document.querySelectorAll('#roles button').forEach(b=>b.setAttribute('aria-pressed',b.id===side));
+ const metrics=$('.metrics');metrics.replaceChildren();
+ for(const [label,value] of [['Reported volume',fmt(s.volume_m/1000)+'B'],['Weighted approval',fmt(s.approval_pct)+'%'],['Technical decline rate',fmt(s.technical_pct,3)+'%'],['Est. technical declines',fmt(s.declines_m)+'M']]){
+   const item=el(metrics,'div','');el(item,'span',label);el(item,'b',value);
+ }
+ const k=Number($('#limit').value), count=rows[k-1].coverage_by_count, rate=rows.find(r=>r.rate_rank===k).coverage_by_rate;
+ $('#coverage').replaceChildren();
+ for(const [title,v,alt] of [['Rank by estimated count',count,false],['Rank by decline rate',rate,true]]){
+   const item=el($('#coverage'),'div','','compare'), line=el(item,'div','','row');
+   el(line,'span',title);el(line,'b',fmt(v,1)+'%');bar(item,v,alt);
+ }
+ $('#delta').textContent='With '+k+' review '+(k===1?'slot':'slots')+', ranking by count covers '+fmt(count-rate,1)+' percentage points more of the estimated technical declines.';
+ $('#leaders').replaceChildren();
+ for(const r of rows.slice(0,5)){
+   const item=el($('#leaders'),'div','','lead');el(item,'span',r.member);bar(item,100*r.declines_m/rows[0].declines_m);el(item,'b',fmt(r.declines_m)+'M');
+ }
+ $('#note').textContent='Showing the '+(side==='Remitter'?'sending':'receiving')+' side. Search filters this table only.';
+ table();
+}
+function table(){
+ const key=$('#sort').value,q=$('#search').value.trim().toLowerCase();
+ shown=rows.filter(r=>r.member.toLowerCase().includes(q)).sort((a,b)=>a[key]-b[key]);
+ $('#members').textContent=side+' members ('+shown.length+' of '+rows.length+')';
+ $('tbody').replaceChildren();
+ for(const r of shown){
+   const tr=el($('tbody'),'tr','');
+   for(const value of [r[key],r.member,fmt(r.volume_m),fmt(r.approved_pct)+'%',r.business_pct+'%',fmt(r.technical_pct)+'%',fmt(r.declines_m,3),fmt(r.share_pct,2)+'%'])el(tr,'td',value);
+ }
+ if(!shown.length)el(el($('tbody'),'tr',''),'td','No matching member').colSpan=8;
+ $('#export').disabled=!shown.length;
+}
+$('#export').onclick=()=>{
+ const fields=Object.keys(shown[0]);
+ const csv=[fields,...shown.map(r=>fields.map(f=>typeof r[f]==='number'?+r[f].toFixed(6):r[f]))]
+   .map(record=>record.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ link.download='UPI-'+side+'-2025-08.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+document.querySelectorAll('#roles button').forEach(b=>b.onclick=()=>{side=b.id;$('#search').value='';render()});
+$('#limit').onchange=render;$('#sort').onchange=table;$('#search').oninput=table;render();
+</script></html>

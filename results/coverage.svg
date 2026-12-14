@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 355" width="900" height="355">
+<title>Estimated technical declines covered by three member reviews</title>
+<rect width="900" height="355" rx="15" fill="#102e41"/>
+<g font-family="Arial, sans-serif" fill="white">
+<text x="32" y="35" font-size="15" fill="#8ce5d2" font-weight="700">UPI    /    AUGUST 2025                                      NPCI   •   TOP 50 MEMBERS PER SIDE</text>
+<text x="32" y="76" font-size="25" fill="white" font-weight="700">Share of estimated technical declines covered by three reviews</text>
+<text x="32" y="135" font-size="20" fill="white" font-weight="700">Remitter</text>
+<text x="194" y="134" font-size="17" fill="#78e3c6" font-weight="400">By count</text>
+<rect x="292" y="119" width="385.16" height="20" rx="3" fill="#78e3c6"/>
+<text x="689.1556313052602" y="135" font-size="18" fill="white" font-weight="700">51.4%</text>
+<text x="194" y="168" font-size="17" fill="#9ebbf3" font-weight="400">By rate</text>
+<rect x="292" y="153" width="209.09" height="20" rx="3" fill="#9ebbf3"/>
+<text x="513.0891433363255" y="169" font-size="18" fill="white" font-weight="700">27.9%</text>
+<text x="32" y="232" font-size="20" fill="white" font-weight="700">Beneficiary</text>
+<text x="194" y="231" font-size="17" fill="#78e3c6" font-weight="400">By count</text>
+<rect x="292" y="216" width="312.65" height="20" rx="3" fill="#78e3c6"/>
+<text x="616.64813961462" y="232" font-size="18" fill="white" font-weight="700">41.7%</text>
+<text x="194" y="265" font-size="17" fill="#9ebbf3" font-weight="400">By rate</text>
+<rect x="292" y="250" width="216.60" height="20" rx="3" fill="#9ebbf3"/>
+<text x="520.596643806397" y="266" font-size="18" fill="white" font-weight="700">28.9%</text>
+<text x="32" y="323" font-size="16" fill="#c4dbe3" font-weight="400">Each bar uses the total for its own side. A payment can appear on both sides.</text>
+</g></svg>
